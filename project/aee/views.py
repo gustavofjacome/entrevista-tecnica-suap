@@ -1,11 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Q
+from django.db.models import Count, Exists, Max, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
+
+from .context_processors import obter_grupos_usuario
 
 from .forms import (
     AcompanhamentoForm,
@@ -36,11 +39,9 @@ def csrf_failure(request, reason=""):
 
 class HomeRedirectView(LoginRequiredMixin, View):
     def get(self, request):
-        grupos = set(request.user.groups.values_list("name", flat=True))
-        if "equipe_aee" in grupos:
-            return redirect("aee:estudante_list")
-        if "coordenacao_aee" in grupos:
-            return redirect("aee:pei_list")
+        grupos = obter_grupos_usuario(request)
+        if "equipe_aee" in grupos or "coordenacao_aee" in grupos:
+            return redirect("aee:painel")
         if "docente" in grupos:
             return redirect("aee:meus_estudantes")
         return redirect("aee:estudante_list")
@@ -456,4 +457,91 @@ class AcompanhamentoCreateView(EquipeAEERequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["estudante"] = self.get_estudante()
+        return context
+
+
+class PainelEquipeView(EquipeOuCoordenacaoAEERequiredMixin, ListView):
+    model = Estudante
+    template_name = "aee/painel.html"
+    context_object_name = "estudantes"
+
+    def get_queryset(self):
+        ultimo_pei = PEI.objects.filter(estudante=OuterRef("pk")).order_by(
+            "-periodo", "-versao"
+        )
+        pei_aprovado = PEI.objects.filter(
+            estudante=OuterRef("pk"),
+            situacao=SituacaoPEI.APROVADO,
+        )
+        return (
+            Estudante.objects.filter(ativo=True)
+            .annotate(
+                total_acompanhamentos=Count("acompanhamentos", distinct=True),
+                ultimo_acompanhamento=Max("acompanhamentos__data"),
+                ultimo_pei_id=Subquery(ultimo_pei.values("pk")[:1]),
+                ultimo_pei_situacao=Subquery(ultimo_pei.values("situacao")[:1]),
+                ultimo_pei_periodo=Subquery(ultimo_pei.values("periodo")[:1]),
+                tem_pei_aprovado=Exists(pei_aprovado),
+            )
+            .filter(total_acompanhamentos__gt=0)
+            .order_by("ultimo_acompanhamento", "nome")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        hoje = timezone.localdate()
+        rotulos_situacao = dict(SituacaoPEI.choices)
+
+        estudantes_lista = list(context["estudantes"])
+        total_acompanhamentos_geral = 0
+        sem_pei_aprovado = 0
+        com_pei_pendente = 0
+        precisam_atencao = 0
+
+        for estudante in estudantes_lista:
+            total_acompanhamentos_geral += estudante.total_acompanhamentos
+            dias_sem_acomp = (
+                (hoje - estudante.ultimo_acompanhamento).days
+                if estudante.ultimo_acompanhamento
+                else None
+            )
+            estudante.dias_sem_acompanhamento = dias_sem_acomp
+            estudante.ultimo_pei_situacao_label = (
+                rotulos_situacao.get(estudante.ultimo_pei_situacao, "Sem PEI")
+                if estudante.ultimo_pei_situacao
+                else "Sem PEI"
+            )
+
+            motivos = []
+            if not estudante.tem_pei_aprovado:
+                sem_pei_aprovado += 1
+                if estudante.ultimo_pei_situacao == SituacaoPEI.DEVOLVIDO:
+                    motivos.append("PEI devolvido para ajustes")
+                    com_pei_pendente += 1
+                elif estudante.ultimo_pei_situacao == SituacaoPEI.EM_ANALISE:
+                    motivos.append("PEI aguardando análise")
+                    com_pei_pendente += 1
+                elif estudante.ultimo_pei_situacao == SituacaoPEI.RASCUNHO:
+                    motivos.append("PEI em rascunho")
+                else:
+                    motivos.append("Sem PEI cadastrado")
+
+            if dias_sem_acomp is not None and dias_sem_acomp > 30:
+                motivos.append(f"Há {dias_sem_acomp} dias sem acompanhamento")
+
+            estudante.motivos_atencao = motivos
+            estudante.precisa_atencao = bool(motivos)
+            if estudante.precisa_atencao:
+                precisam_atencao += 1
+
+        context.update(
+            {
+                "estudantes": estudantes_lista,
+                "total_estudantes_painel": len(estudantes_lista),
+                "total_acompanhamentos_geral": total_acompanhamentos_geral,
+                "sem_pei_aprovado": sem_pei_aprovado,
+                "com_pei_pendente": com_pei_pendente,
+                "precisam_atencao": precisam_atencao,
+            }
+        )
         return context

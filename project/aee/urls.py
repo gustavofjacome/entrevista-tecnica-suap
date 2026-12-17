@@ -17,12 +17,14 @@ from .views import (
     PEIListView,
     PEINovaVersaoView,
     PEIUpdateView,
+    PainelEquipeView,
 )
 
 app_name = "aee"
 
 urlpatterns = [
     path("", HomeRedirectView.as_view(), name="home"),
+    path("painel/", PainelEquipeView.as_view(), name="painel"),
     path("estudantes/", EstudanteListView.as_view(), name="estudante_list"),
     path("estudantes/novo/", EstudanteCreateView.as_view(), name="estudante_create"),
     path("estudantes/<int:pk>/", EstudanteDetailView.as_view(), name="estudante_detail"),
