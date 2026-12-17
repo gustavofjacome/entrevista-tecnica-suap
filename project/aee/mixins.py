@@ -1,14 +1,15 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 
+from .context_processors import obter_grupos_usuario
+
 
 class GrupoRequeridoMixin(LoginRequiredMixin, UserPassesTestMixin):
     grupos_permitidos = ()
 
     def test_func(self):
-        return self.request.user.groups.filter(
-            name__in=self.grupos_permitidos
-        ).exists()
+        grupos = obter_grupos_usuario(self.request)
+        return any(g in grupos for g in self.grupos_permitidos)
 
     def handle_no_permission(self):
         if self.request.user.is_authenticated:
@@ -36,13 +37,12 @@ class DocenteRequiredMixin(GrupoRequeridoMixin):
 
 class EstudanteAcessoMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
-        user = self.request.user
-        grupos = set(user.groups.values_list("name", flat=True))
+        grupos = obter_grupos_usuario(self.request)
         if "equipe_aee" in grupos or "coordenacao_aee" in grupos:
             return True
         if "docente" in grupos:
             estudante = self.get_object()
-            return estudante.docentes.filter(pk=user.pk).exists()
+            return estudante.docentes.filter(pk=self.request.user.pk).exists()
         return False
 
     def handle_no_permission(self):
