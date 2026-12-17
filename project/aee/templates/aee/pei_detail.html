@@ -1,138 +1,159 @@
 {% extends "base.html" %}
 
-{% block title %}PEI {{ pei.estudante.nome }} ({{ pei.periodo }} v{{ pei.versao }}) · AEE{% endblock %}
+{% block title %}PEI {{ pei.estudante.nome }} ({{ pei.periodo }} v{{ pei.versao }}) · SUAP AEE{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 style="margin-bottom: 0.25rem;">PEI — {{ pei.estudante.nome }}</h1>
-        <span style="color: var(--muted); font-size: 0.92rem;">
+        <h1>PEI — {{ pei.estudante.nome }}</h1>
+        <p class="page-subtitle">
             Matrícula: <code>{{ pei.estudante.matricula }}</code> · Período: <strong>{{ pei.periodo }}</strong> · Versão: <strong>v{{ pei.versao }}</strong> · Autor: {{ pei.autor.username }}
-        </span>
+        </p>
     </div>
-    <div class="actions">
-        <span class="badge badge-{{ pei.situacao }}" style="font-size: 0.9rem; padding: 0.35rem 0.75rem;">
-            {{ pei.get_situacao_display }}
-        </span>
-        <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Voltar</a>
-    </div>
+    <ul class="action-bar">
+        <li>
+            <span class="status status-{{ pei.situacao }}" style="font-size: 0.88rem; padding: 0.35rem 0.75rem;">
+                {{ pei.get_situacao_display }}
+            </span>
+        </li>
+        <li><a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Voltar</a></li>
+    </ul>
 </div>
 
 {% if outras_versoes|length > 1 %}
-    <div class="card" style="margin-bottom: 1rem; padding: 0.85rem 1.25rem;">
-        <strong>Versões neste período:</strong>
-        <div class="actions" style="margin-top: 0.5rem;">
-            {% for versao_item in outras_versoes %}
-                <a href="{% url 'aee:pei_detail' versao_item.pk %}"
-                   class="btn {% if versao_item.pk == pei.pk %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">
-                    v{{ versao_item.versao }} ({{ versao_item.get_situacao_display }})
-                </a>
-            {% endfor %}
+    <div class="box">
+        <div class="box-body" style="padding: 0.9rem 1.25rem;">
+            <strong style="font-size: 0.88rem;">Versões neste período:</strong>
+            <div class="action-bar" style="margin-top: 0.5rem;">
+                {% for versao_item in outras_versoes %}
+                    <a href="{% url 'aee:pei_detail' versao_item.pk %}"
+                       class="btn {% if versao_item.pk == pei.pk %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">
+                        v{{ versao_item.versao }} ({{ versao_item.get_situacao_display }})
+                    </a>
+                {% endfor %}
+            </div>
         </div>
     </div>
 {% endif %}
 
-<div class="card" style="margin-bottom: 1rem;">
-    <h2 style="margin-top: 0; font-size: 1.15rem;">Objetivos</h2>
-    <p style="white-space: pre-line; margin-bottom: 1.25rem;">{{ pei.objetivos }}</p>
+<section aria-labelledby="conteudo-pei-titulo" class="box">
+    <div class="box-header">
+        <h2 id="conteudo-pei-titulo">Planejamento Pedagógico</h2>
+    </div>
+    <div class="box-body">
+        <h3 style="margin-top: 0; font-size: 1rem;">Objetivos</h3>
+        <p style="white-space: pre-line; margin-bottom: 1.25rem;">{{ pei.objetivos }}</p>
 
-    <h2 style="font-size: 1.15rem;">Adaptações</h2>
-    <p style="white-space: pre-line; margin-bottom: 0;">{{ pei.adaptacoes }}</p>
-</div>
+        <h3 style="font-size: 1rem;">Adaptações</h3>
+        <p style="white-space: pre-line; margin-bottom: 0;">{{ pei.adaptacoes }}</p>
+    </div>
+</section>
 
 {% if eh_equipe_aee %}
-    <div class="card" style="margin-bottom: 1rem;">
-        <h2 style="margin-top: 0; font-size: 1.1rem;">Ações da Equipe AEE</h2>
-        <div class="actions">
-            {% if pei.pode_editar %}
-                <a href="{% url 'aee:pei_update' pei.pk %}" class="btn btn-secondary">Editar PEI</a>
-            {% endif %}
-
-            {% if pei.pode_enviar_para_analise %}
-                <form method="post" action="{% url 'aee:pei_enviar_analise' pei.pk %}" style="margin: 0;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-primary">Enviar para análise</button>
-                </form>
-            {% endif %}
-
-            {% if pei.pode_criar_nova_versao %}
-                <form method="post" action="{% url 'aee:pei_nova_versao' pei.pk %}" style="margin: 0;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-primary">Nova versão (Rascunho v{{ pei.versao|add:1 }})</button>
-                </form>
-            {% endif %}
-
-            {% if not pei.pode_editar and not pei.pode_enviar_para_analise and not pei.pode_criar_nova_versao %}
-                <span style="color: var(--muted); font-size: 0.9rem;">
-                    Nenhuma ação disponível nesta situação.
-                </span>
-            {% endif %}
+    <section aria-labelledby="acoes-equipe-titulo" class="box">
+        <div class="box-header">
+            <h2 id="acoes-equipe-titulo">Ações da Equipe AEE</h2>
         </div>
-    </div>
+        <div class="box-body">
+            <div class="action-bar">
+                {% if pei.pode_editar %}
+                    <a href="{% url 'aee:pei_update' pei.pk %}" class="btn btn-secondary">Editar PEI</a>
+                {% endif %}
+
+                {% if pei.pode_enviar_para_analise %}
+                    <form method="post" action="{% url 'aee:pei_enviar_analise' pei.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Enviar para análise</button>
+                    </form>
+                {% endif %}
+
+                {% if pei.pode_criar_nova_versao %}
+                    <form method="post" action="{% url 'aee:pei_nova_versao' pei.pk %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Nova versão (Rascunho v{{ pei.versao|add:1 }})</button>
+                    </form>
+                {% endif %}
+
+                {% if not pei.pode_editar and not pei.pode_enviar_para_analise and not pei.pode_criar_nova_versao %}
+                    <span style="color: var(--suap-text-muted); font-size: 0.9rem;">
+                        Nenhuma ação disponível nesta situação.
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 {% endif %}
 
 {% if eh_coordenacao_aee and pei.pode_analisar %}
-    <div class="card" style="margin-bottom: 1rem;">
-        <h2 style="margin-top: 0; font-size: 1.1rem;">Análise da Coordenação AEE</h2>
+    <section aria-labelledby="analise-coord-titulo" class="box">
+        <div class="box-header">
+            <h2 id="analise-coord-titulo">Análise da Coordenação AEE</h2>
+        </div>
+        <div class="box-body">
+            <form method="post" action="{% url 'aee:pei_aprovar' pei.pk %}" style="margin-bottom: 1.25rem;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Aprovar PEI</button>
+            </form>
 
-        <form method="post" action="{% url 'aee:pei_aprovar' pei.pk %}" style="margin-bottom: 1.25rem;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">Aprovar PEI</button>
-        </form>
+            <hr style="border: 0; border-top: 1px solid var(--suap-border); margin: 1rem 0;">
 
-        <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
-
-        <form method="post" action="{% url 'aee:pei_devolver' pei.pk %}" novalidate>
-            {% csrf_token %}
-            <div class="field">
-                <label for="{{ devolver_form.justificativa.id_for_label }}">{{ devolver_form.justificativa.label }}</label>
-                {{ devolver_form.justificativa }}
-                {{ devolver_form.justificativa.errors }}
-            </div>
-            <button type="submit" class="btn btn-warning">Devolver para ajustes</button>
-        </form>
-    </div>
+            <form method="post" action="{% url 'aee:pei_devolver' pei.pk %}" novalidate>
+                {% csrf_token %}
+                <div class="field">
+                    <label for="{{ devolver_form.justificativa.id_for_label }}">{{ devolver_form.justificativa.label }}</label>
+                    {{ devolver_form.justificativa }}
+                    {{ devolver_form.justificativa.errors }}
+                </div>
+                <button type="submit" class="btn btn-warning">Devolver para ajustes</button>
+            </form>
+        </div>
+    </section>
 {% endif %}
 
-<div class="card">
-    <h2 style="margin-top: 0; font-size: 1.15rem;">Histórico de Transições</h2>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Data e hora</th>
-                    <th>Usuário</th>
-                    <th>Situação anterior</th>
-                    <th>Situação nova</th>
-                    <th>Justificativa</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in historicos %}
-                    <tr>
-                        <td>{{ item.data_hora|date:"d/m/Y H:i:s" }}</td>
-                        <td>{{ item.usuario.username }}</td>
-                        <td>
-                            {% if item.situacao_anterior %}
-                                <span class="badge badge-{{ item.situacao_anterior }}">{{ item.get_situacao_anterior_display }}</span>
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                        <td>
-                            <span class="badge badge-{{ item.situacao_nova }}">{{ item.get_situacao_nova_display }}</span>
-                        </td>
-                        <td>{{ item.justificativa|default:"—" }}</td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--muted);">
-                            Nenhuma transição registrada até o momento.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<section aria-labelledby="historico-pei-titulo" class="box">
+    <div class="box-header">
+        <h2 id="historico-pei-titulo">Histórico de Transições</h2>
     </div>
-</div>
+    <div class="box-body">
+        <div class="table-wrap">
+            <table class="suap-table">
+                <caption>Registro cronológico de mudanças de situação deste PEI.</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Data e hora</th>
+                        <th scope="col">Usuário</th>
+                        <th scope="col">Situação anterior</th>
+                        <th scope="col">Situação nova</th>
+                        <th scope="col">Justificativa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in historicos %}
+                        <tr>
+                            <td>{{ item.data_hora|date:"d/m/Y H:i:s" }}</td>
+                            <td>{{ item.usuario.username }}</td>
+                            <td>
+                                {% if item.situacao_anterior %}
+                                    <span class="status status-{{ item.situacao_anterior }}">{{ item.get_situacao_anterior_display }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status status-{{ item.situacao_nova }}">{{ item.get_situacao_nova_display }}</span>
+                            </td>
+                            <td>{{ item.justificativa|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--suap-text-muted);">
+                                Nenhuma transição registrada até o momento.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
 {% endblock %}

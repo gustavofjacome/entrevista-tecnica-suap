@@ -1,46 +1,58 @@
 {% extends "base.html" %}
 
-{% block title %}Meus Estudantes · AEE{% endblock %}
+{% block title %}Meus Estudantes · SUAP AEE{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h1>Meus Estudantes Vinculados</h1>
+    <div>
+        <h1>Meus Estudantes Vinculados</h1>
+        <p class="page-subtitle">Consulte as orientações pedagógicas registradas pela equipe AEE para seus estudantes.</p>
+    </div>
 </div>
 
-<div class="card">
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Matrícula</th>
-                    <th>Nome</th>
-                    <th>Curso</th>
-                    <th>Necessidade</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for estudante in estudantes %}
+<div class="box">
+    <div class="box-body">
+        <div class="table-wrap">
+            <table class="suap-table">
+                <caption>Estudantes ativos vinculados ao seu perfil docente.</caption>
+                <thead>
                     <tr>
-                        <td><code>{{ estudante.matricula }}</code></td>
-                        <td>{{ estudante.nome }}</td>
-                        <td>{{ estudante.curso }}</td>
-                        <td>{{ estudante.get_necessidade_display }}</td>
-                        <td>
-                            <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-primary btn-sm">
-                                Ver orientações
-                            </a>
-                        </td>
+                        <th scope="col">Matrícula</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Curso</th>
+                        <th scope="col">Necessidade</th>
+                        <th scope="col">Ações</th>
                     </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--muted); padding: 1.5rem;">
-                            Nenhum estudante ativo está vinculado ao seu perfil no momento.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for estudante in estudantes %}
+                        <tr>
+                            <td><code>{{ estudante.matricula }}</code></td>
+                            <th scope="row" style="font-weight: 600;">
+                                <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="suap-link">
+                                    {{ estudante.nome }}
+                                </a>
+                            </th>
+                            <td>{{ estudante.curso }}</td>
+                            <td>{{ estudante.get_necessidade_display }}</td>
+                            <td>
+                                <a href="{% url 'aee:estudante_detail' estudante.pk %}"
+                                   class="btn btn-primary btn-sm"
+                                   aria-label="Ver orientações de {{ estudante.nome }}">
+                                    Ver orientações
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--suap-text-muted); padding: 1.5rem;">
+                                Nenhum estudante ativo está vinculado ao seu perfil no momento.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

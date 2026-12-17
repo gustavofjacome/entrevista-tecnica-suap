@@ -1,0 +1,123 @@
+/*
+ * Tokens oficiais do Design System do SUAP (IFRN)
+ * Fonte: https://suap.ifrn.edu.br/comum/design_system/
+ *        https://suap.ifrn.edu.br/static/djtools/themes/default/colors.css
+ */
+
+:root {
+    /* Paleta Primária SUAP */
+    --primary-50: #F5FFFE;
+    --primary-75: #E5FFFC;
+    --primary-100: #CCFFF8;
+    --primary-200: #99FFF2;
+    --primary-400: #25F4D8;
+    --primary-500: #00E5C7;
+    --primary-600: #00BDA4;
+    --primary-650: #0DA08D;
+    --primary-700: #0A7F70;
+    --primary-750: #097164;
+    --primary-800: #094E45;
+    --primary-850: #063730;
+    --primary-900: #031C18;
+    --primary: var(--primary-700);
+
+    /* Neutros SUAP */
+    --white: #FFFFFF;
+    --grey-50: #FCFCFC;
+    --grey-75: #F2F2F2;
+    --grey-100: #E6E6E6;
+    --grey-150: #D9D9D9;
+    --grey-200: #CCCCCC;
+    --grey-300: #B3B3B3;
+    --grey-400: #999999;
+    --grey-500: #808080;
+    --grey-600: #666666;
+    --grey-700: #4D4D4D;
+    --grey-800: #333333;
+    --grey-850: #262626;
+    --grey-900: #1A1A1A;
+    --black: #1A1A1A;
+
+    /* Semânticas SUAP */
+    --info-75: #E5F7FF;
+    --info-200: #99E0FF;
+    --info-600: #008DCC;
+    --info-750: #005880;
+    --info-800: #004666;
+    --info: var(--info-600);
+
+    --success-75: #E5FFEA;
+    --success-200: #A6F2B1;
+    --success-600: #1FAD34;
+    --success-700: #178227;
+    --success-800: #11551C;
+    --success: var(--success-600);
+
+    --caution-75: #FFF0E1;
+    --caution-200: #FFCB99;
+    --caution-600: #C06402;
+    --caution-700: #984F01;
+    --caution-800: #653501;
+    --caution: var(--caution-600);
+
+    --warning-75: #FFFFE5;
+    --warning-600: #CAC302;
+    --warning-800: #656101;
+    --warning: var(--warning-600);
+
+    --danger-75: #FEE7E7;
+    --danger-200: #FF9999;
+    --danger-600: #C20A0A;
+    --danger-700: #910808;
+    --danger-800: #610505;
+    --danger: var(--danger-600);
+
+    /* Tokens de Superfície e Layout */
+    --suap-font: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --suap-bg: var(--grey-75);
+    --suap-surface: var(--white);
+    --suap-surface-alt: var(--grey-50);
+    --suap-border: var(--grey-150);
+    --suap-text: var(--grey-900);
+    --suap-text-muted: var(--grey-600);
+    --suap-sidebar-bg: var(--primary-850);
+    --suap-sidebar-hover: var(--primary-800);
+    --suap-sidebar-active: var(--primary-700);
+    --suap-sidebar-text: var(--white);
+    --suap-focus: var(--info-600);
+    --suap-radius: 6px;
+    --suap-radius-lg: 10px;
+    --suap-shadow-sm: 0 1px 3px rgba(3, 28, 24, 0.08);
+    --suap-shadow-md: 0 4px 12px rgba(3, 28, 24, 0.12);
+    --suap-sidebar-width: 248px;
+}
+
+/* Tema Alto Contraste (inspirado no tema Alto Contraste do SUAP) */
+[data-theme="contraste"] {
+    --suap-bg: #000000;
+    --suap-surface: #121212;
+    --suap-surface-alt: #1C1C1C;
+    --suap-border: #FFFFFF;
+    --suap-text: #FFFFFF;
+    --suap-text-muted: #E6E6E6;
+    --suap-sidebar-bg: #000000;
+    --suap-sidebar-hover: #262626;
+    --suap-sidebar-active: #004666;
+    --suap-sidebar-text: #FFFF00;
+    --suap-focus: #FFFF00;
+    --primary: #FFFF00;
+    --primary-700: #FFFF00;
+    --primary-750: #E6E600;
+    --primary-800: #FFFF00;
+    --suap-shadow-sm: none;
+    --suap-shadow-md: none;
+}
+
+[data-theme="contraste"] .btn-primary,
+[data-theme="contraste"] .btn-primary:hover {
+    color: #000000;
+}
+
+[data-theme="contraste"] a {
+    color: #FFFF00;
+}

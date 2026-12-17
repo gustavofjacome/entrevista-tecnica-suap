@@ -1,31 +1,57 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Entrar · AEE{% endblock %}
+{% block title %}Entrar · SUAP AEE{% endblock %}
 
-{% block content %}
-<div class="card" style="max-width: 420px; margin: 2rem auto;">
-    <h1 style="margin-top: 0; font-size: 1.4rem;">Acesso ao Sistema AEE</h1>
-
-    {% if form.errors %}
-        <ul class="errorlist" style="margin-bottom: 0.9rem;">
-            <li>Usuário ou senha inválidos.</li>
-        </ul>
-    {% endif %}
-
-    <form method="post">
-        {% csrf_token %}
-        <div class="field">
-            <label for="id_username">Usuário</label>
-            {{ form.username }}
+{% block body %}
+<main id="conteudo-principal" class="login-shell" tabindex="-1">
+    <div class="login-card">
+        <div class="login-card-header">
+            <img src="{% static 'aee/img/logo-suap.svg' %}" alt="SUAP">
+            <p>Atendimento Educacional Especializado</p>
         </div>
-        <div class="field">
-            <label for="id_password">Senha</label>
-            {{ form.password }}
+
+        <div class="login-card-body">
+            <h1 style="margin: 0 0 1rem 0; font-size: 1.25rem; text-align: center;">Acesso ao Sistema</h1>
+
+            {% if messages %}
+                <ul class="messages" role="status" aria-live="polite">
+                    {% for message in messages %}
+                        <li class="msg-alert {{ message.tags }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="msg-close" data-dismiss-alert aria-label="Fechar aviso">&times;</button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if form.errors %}
+                <ul class="errorlist" style="margin-bottom: 1rem;">
+                    <li>Usuário ou senha inválidos.</li>
+                </ul>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="id_username">Usuário</label>
+                    {{ form.username }}
+                </div>
+                <div class="field">
+                    <label for="id_password">Senha</label>
+                    {{ form.password }}
+                </div>
+                <input type="hidden" name="next" value="{{ next }}">
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.25rem;">
+                    Entrar
+                </button>
+            </form>
         </div>
-        <input type="hidden" name="next" value="{{ next }}">
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
-    </form>
-</div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
 <script>
     window.addEventListener("pageshow", function (event) {
         if (event.persisted) {

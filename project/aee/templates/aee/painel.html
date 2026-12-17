@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}Painel da Equipe · AEE{% endblock %}
+{% block title %}Painel da Equipe · SUAP AEE{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 style="margin-bottom: 0.2rem;">Painel da Equipe AEE</h1>
-        <p style="margin: 0; color: var(--muted); font-size: 0.92rem;">
+        <h1>Painel da Equipe AEE</h1>
+        <p class="page-subtitle">
             Estudantes ativos com acompanhamentos registrados, priorizados pelo acompanhamento mais antigo.
         </p>
     </div>
-    <div class="actions">
+    <ul class="action-bar">
         {% if eh_equipe_aee %}
-            <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Gerenciar Estudantes</a>
-            <a href="{% url 'aee:pei_create' %}" class="btn btn-primary">+ Novo PEI</a>
+            <li><a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Gerenciar Estudantes</a></li>
+            <li><a href="{% url 'aee:pei_create' %}" class="btn btn-primary">+ Novo PEI</a></li>
         {% endif %}
-    </div>
+    </ul>
 </div>
 
 <section aria-labelledby="resumo-painel-titulo" class="kpi-grid">
@@ -24,105 +24,109 @@
         <p class="kpi-label">Estudantes acompanhados</p>
         <p class="kpi-value">{{ total_estudantes_painel }}</p>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-card--info">
         <p class="kpi-label">Total de acompanhamentos</p>
         <p class="kpi-value">{{ total_acompanhamentos_geral }}</p>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-card--caution">
         <p class="kpi-label">Precisam de atenção</p>
         <p class="kpi-value">{{ precisam_atencao }}</p>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-card--danger">
         <p class="kpi-label">Sem PEI aprovado</p>
         <p class="kpi-value">{{ sem_pei_aprovado }}</p>
     </div>
 </section>
 
-<section aria-labelledby="tabela-painel-titulo" class="card">
-    <h2 id="tabela-painel-titulo" style="margin-top: 0; font-size: 1.15rem;">Estudantes em Acompanhamento</h2>
-    <div class="table-wrap">
-        <table>
-            <caption>
-                Lista de estudantes ativos que possuem ao menos um acompanhamento registrado ({{ total_estudantes_painel }} encontrado{{ total_estudantes_painel|pluralize }}).
-            </caption>
-            <thead>
-                <tr>
-                    <th scope="col">Estudante</th>
-                    <th scope="col">Necessidade</th>
-                    <th scope="col">Acompanhamentos</th>
-                    <th scope="col">Último acompanhamento</th>
-                    <th scope="col">PEI mais recente</th>
-                    <th scope="col">Atenção</th>
-                    <th scope="col">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for estudante in estudantes %}
+<section aria-labelledby="tabela-painel-titulo" class="box">
+    <div class="box-header">
+        <h2 id="tabela-painel-titulo">Estudantes em Acompanhamento</h2>
+    </div>
+    <div class="box-body">
+        <div class="table-wrap">
+            <table class="suap-table">
+                <caption>
+                    Lista de estudantes ativos que possuem ao menos um acompanhamento registrado ({{ total_estudantes_painel }} encontrado{{ total_estudantes_painel|pluralize }}).
+                </caption>
+                <thead>
                     <tr>
-                        <th scope="row" style="font-weight: 600;">
-                            <a href="{% url 'aee:estudante_detail' estudante.pk %}" style="color: var(--primary-dark); text-decoration: none;">
-                                {{ estudante.nome }}
-                            </a><br>
-                            <small style="color: var(--muted); font-weight: 400;">
-                                <code>{{ estudante.matricula }}</code> · {{ estudante.curso }}
-                            </small>
-                        </th>
-                        <td>{{ estudante.get_necessidade_display }}</td>
-                        <td>{{ estudante.total_acompanhamentos }}</td>
-                        <td>
-                            {{ estudante.ultimo_acompanhamento|date:"d/m/Y" }}
-                            {% if estudante.dias_sem_acompanhamento %}
-                                <br><small style="color: var(--muted);">há {{ estudante.dias_sem_acompanhamento }} dia{{ estudante.dias_sem_acompanhamento|pluralize }}</small>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if estudante.ultimo_pei_id %}
-                                <a href="{% url 'aee:pei_detail' estudante.ultimo_pei_id %}" style="text-decoration: none;" aria-label="Ver PEI {{ estudante.ultimo_pei_periodo }} de {{ estudante.nome }}">
-                                    <span class="badge badge-{{ estudante.ultimo_pei_situacao }}">{{ estudante.ultimo_pei_situacao_label }}</span>
-                                </a>
-                                <br><small style="color: var(--muted);">{{ estudante.ultimo_pei_periodo }}</small>
-                            {% else %}
-                                <span class="badge badge-rascunho">Sem PEI</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if estudante.precisa_atencao %}
-                                <span class="badge badge-em_analise">Requer atenção</span>
-                                <ul style="margin: 0.35rem 0 0 1rem; padding: 0; font-size: 0.84rem; color: var(--muted);">
-                                    {% for motivo in estudante.motivos_atencao %}
-                                        <li>{{ motivo }}</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <span class="badge badge-aprovado">Em dia</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="actions">
-                                <a href="{% url 'aee:estudante_detail' estudante.pk %}"
-                                   class="btn btn-primary btn-sm"
-                                   aria-label="Ver detalhes de {{ estudante.nome }}">
-                                    Detalhes
-                                </a>
-                                {% if eh_equipe_aee %}
-                                    <a href="{% url 'aee:acompanhamento_create' estudante.pk %}"
-                                       class="btn btn-secondary btn-sm"
-                                       aria-label="Registrar acompanhamento para {{ estudante.nome }}">
-                                        + Acompanhamento
-                                    </a>
+                        <th scope="col">Estudante</th>
+                        <th scope="col">Necessidade</th>
+                        <th scope="col">Acompanhamentos</th>
+                        <th scope="col">Último acompanhamento</th>
+                        <th scope="col">PEI mais recente</th>
+                        <th scope="col">Atenção</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for estudante in estudantes %}
+                        <tr>
+                            <th scope="row" style="font-weight: 600;">
+                                <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="suap-link">
+                                    {{ estudante.nome }}
+                                </a><br>
+                                <small style="color: var(--suap-text-muted); font-weight: 400;">
+                                    <code>{{ estudante.matricula }}</code> · {{ estudante.curso }}
+                                </small>
+                            </th>
+                            <td>{{ estudante.get_necessidade_display }}</td>
+                            <td>{{ estudante.total_acompanhamentos }}</td>
+                            <td>
+                                {{ estudante.ultimo_acompanhamento|date:"d/m/Y" }}
+                                {% if estudante.dias_sem_acompanhamento %}
+                                    <br><small style="color: var(--suap-text-muted);">há {{ estudante.dias_sem_acompanhamento }} dia{{ estudante.dias_sem_acompanhamento|pluralize }}</small>
                                 {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="7" style="text-align: center; color: var(--muted); padding: 1.5rem;">
-                            Nenhum estudante ativo possui acompanhamentos registrados até o momento.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                            </td>
+                            <td>
+                                {% if estudante.ultimo_pei_id %}
+                                    <a href="{% url 'aee:pei_detail' estudante.ultimo_pei_id %}" style="text-decoration: none;" aria-label="Ver PEI {{ estudante.ultimo_pei_periodo }} de {{ estudante.nome }}">
+                                        <span class="status status-{{ estudante.ultimo_pei_situacao }}">{{ estudante.ultimo_pei_situacao_label }}</span>
+                                    </a>
+                                    <br><small style="color: var(--suap-text-muted);">{{ estudante.ultimo_pei_periodo }}</small>
+                                {% else %}
+                                    <span class="status status-rascunho">Sem PEI</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if estudante.precisa_atencao %}
+                                    <span class="status status-em_analise">Requer atenção</span>
+                                    <ul style="margin: 0.35rem 0 0 1rem; padding: 0; font-size: 0.82rem; color: var(--suap-text-muted);">
+                                        {% for motivo in estudante.motivos_atencao %}
+                                            <li>{{ motivo }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <span class="status status-aprovado">Em dia</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-bar">
+                                    <a href="{% url 'aee:estudante_detail' estudante.pk %}"
+                                       class="btn btn-primary btn-sm"
+                                       aria-label="Ver detalhes de {{ estudante.nome }}">
+                                        Detalhes
+                                    </a>
+                                    {% if eh_equipe_aee %}
+                                        <a href="{% url 'aee:acompanhamento_create' estudante.pk %}"
+                                           class="btn btn-secondary btn-sm"
+                                           aria-label="Registrar acompanhamento para {{ estudante.nome }}">
+                                            + Acompanhamento
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: var(--suap-text-muted); padding: 1.5rem;">
+                                Nenhum estudante ativo possui acompanhamentos registrados até o momento.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </section>
 {% endblock %}
