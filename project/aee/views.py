@@ -7,13 +7,21 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from .forms import EstudanteForm, PEICreateForm, PEIDevolverForm, PEIUpdateForm
+from .forms import (
+    AcompanhamentoForm,
+    EstudanteForm,
+    PEICreateForm,
+    PEIDevolverForm,
+    PEIUpdateForm,
+)
 from .mixins import (
     CoordenacaoAEERequiredMixin,
+    DocenteRequiredMixin,
     EquipeAEERequiredMixin,
     EquipeOuCoordenacaoAEERequiredMixin,
+    EstudanteAcessoMixin,
 )
-from .models import Estudante, NecessidadeEspecifica, PEI, SituacaoPEI
+from .models import Acompanhamento, Estudante, NecessidadeEspecifica, PEI, SituacaoPEI
 
 
 def csrf_failure(request, reason=""):
@@ -28,10 +36,13 @@ def csrf_failure(request, reason=""):
 
 class HomeRedirectView(LoginRequiredMixin, View):
     def get(self, request):
-        if request.user.groups.filter(name="equipe_aee").exists():
+        grupos = set(request.user.groups.values_list("name", flat=True))
+        if "equipe_aee" in grupos:
             return redirect("aee:estudante_list")
-        if request.user.groups.filter(name="coordenacao_aee").exists():
+        if "coordenacao_aee" in grupos:
             return redirect("aee:pei_list")
+        if "docente" in grupos:
+            return redirect("aee:meus_estudantes")
         return redirect("aee:estudante_list")
 
 
@@ -379,3 +390,70 @@ class PEINovaVersaoView(EquipeAEERequiredMixin, View):
             f"Nova versão v{nova_versao.versao} criada em rascunho. A versão v{pei.versao} foi preservada.",
         )
         return redirect("aee:pei_detail", pk=nova_versao.pk)
+
+
+class MeusEstudantesListView(DocenteRequiredMixin, ListView):
+    model = Estudante
+    template_name = "aee/meus_estudantes.html"
+    context_object_name = "estudantes"
+    paginate_by = 10
+
+    def get_queryset(self):
+        return Estudante.objects.filter(
+            docentes=self.request.user,
+            ativo=True,
+        ).order_by("nome")
+
+
+class EstudanteDetailView(EstudanteAcessoMixin, DetailView):
+    model = Estudante
+    template_name = "aee/estudante_detail.html"
+    context_object_name = "estudante"
+
+    def get_queryset(self):
+        return Estudante.objects.prefetch_related("docentes")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        grupos = set(self.request.user.groups.values_list("name", flat=True))
+        pode_ver_sigilo = "equipe_aee" in grupos or "coordenacao_aee" in grupos
+
+        acompanhamentos = self.object.acompanhamentos.select_related(
+            "autor"
+        ).order_by("-data", "-id")
+        if not pode_ver_sigilo:
+            acompanhamentos = acompanhamentos.defer("observacao_sigilosa")
+
+        context["acompanhamentos"] = acompanhamentos
+        context["pode_ver_sigilo"] = pode_ver_sigilo
+        if pode_ver_sigilo:
+            context["peis"] = self.object.peis.select_related("autor").order_by(
+                "-periodo", "-versao"
+            )
+        return context
+
+
+class AcompanhamentoCreateView(EquipeAEERequiredMixin, CreateView):
+    model = Acompanhamento
+    form_class = AcompanhamentoForm
+    template_name = "aee/acompanhamento_form.html"
+
+    def get_estudante(self):
+        if not hasattr(self, "_estudante"):
+            self._estudante = get_object_or_404(Estudante, pk=self.kwargs["pk"])
+        return self._estudante
+
+    def form_valid(self, form):
+        form.instance.estudante = self.get_estudante()
+        form.instance.autor = self.request.user
+        response = super().form_valid(form)
+        messages.success(self.request, "Acompanhamento registrado com sucesso.")
+        return response
+
+    def get_success_url(self):
+        return reverse("aee:estudante_detail", kwargs={"pk": self.kwargs["pk"]})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["estudante"] = self.get_estudante()
+        return context

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Meus Estudantes · AEE{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Meus Estudantes Vinculados</h1>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Nome</th>
+                    <th>Curso</th>
+                    <th>Necessidade</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estudante in estudantes %}
+                    <tr>
+                        <td><code>{{ estudante.matricula }}</code></td>
+                        <td>{{ estudante.nome }}</td>
+                        <td>{{ estudante.curso }}</td>
+                        <td>{{ estudante.get_necessidade_display }}</td>
+                        <td>
+                            <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-primary btn-sm">
+                                Ver orientações
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--muted); padding: 1.5rem;">
+                            Nenhum estudante ativo está vinculado ao seu perfil no momento.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
