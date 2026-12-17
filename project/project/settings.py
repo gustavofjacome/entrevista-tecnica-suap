@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,7 +26,38 @@ SECRET_KEY = "django-insecure-@s7jxp(2mo1fe#su^h#9&h7mp!htz4iz9wqrg7@pm_%@n=skq(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    ".app.github.dev",
+    ".preview.app.github.dev",
+    ".githubpreview.dev",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost",
+    "http://localhost:8000",
+    "https://localhost",
+    "https://localhost:8000",
+    "http://127.0.0.1",
+    "http://127.0.0.1:8000",
+    "https://127.0.0.1",
+    "https://127.0.0.1:8000",
+    "https://*.app.github.dev",
+    "https://*.preview.app.github.dev",
+    "https://*.githubpreview.dev",
+]
+
+CODESPACES_DOMAIN = os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+if CODESPACES_DOMAIN:
+    if f".{CODESPACES_DOMAIN}" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(f".{CODESPACES_DOMAIN}")
+    codespaces_origin = f"https://*.{CODESPACES_DOMAIN}"
+    if codespaces_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(codespaces_origin)
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
