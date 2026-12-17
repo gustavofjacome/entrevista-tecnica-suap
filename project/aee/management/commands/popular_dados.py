@@ -48,7 +48,7 @@ USUARIOS = (
 
 ESTUDANTES = (
     {
-        "matricula": "20261001",
+        "matricula": "20261014040001",
         "nome": "Ana Clara Silva",
         "data_nascimento": date(2008, 3, 15),
         "curso": "Técnico Integrado em Informática",
@@ -57,7 +57,7 @@ ESTUDANTES = (
         "docentes": ("prof1",),
     },
     {
-        "matricula": "20261002",
+        "matricula": "20261014040002",
         "nome": "Bruno Henrique Souza",
         "data_nascimento": date(2007, 7, 22),
         "curso": "Técnico Integrado em Eletrotécnica",
@@ -66,7 +66,7 @@ ESTUDANTES = (
         "docentes": ("prof2",),
     },
     {
-        "matricula": "20261003",
+        "matricula": "20261014040003",
         "nome": "Carla Beatriz Oliveira",
         "data_nascimento": date(2009, 1, 10),
         "curso": "Técnico Integrado em Administração",
@@ -75,7 +75,7 @@ ESTUDANTES = (
         "docentes": ("prof2",),
     },
     {
-        "matricula": "20261004",
+        "matricula": "20261014040004",
         "nome": "Daniel Lucas Pereira",
         "data_nascimento": date(2006, 11, 5),
         "curso": "Licenciatura em Matemática",
@@ -84,7 +84,7 @@ ESTUDANTES = (
         "docentes": (),
     },
     {
-        "matricula": "20261005",
+        "matricula": "20261014040005",
         "nome": "Eduarda Fernanda Costa",
         "data_nascimento": date(2005, 5, 30),
         "curso": "Técnico Subsequente em Edificações",
@@ -136,6 +136,7 @@ class Command(BaseCommand):
                     "ativo": dados["ativo"],
                 },
             )
+            estudante.full_clean()
             docentes_vinculados = [usuarios[u] for u in dados["docentes"]]
             estudante.docentes.set(docentes_vinculados)
 

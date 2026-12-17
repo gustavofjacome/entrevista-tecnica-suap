@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar · AEE{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 420px; margin: 2rem auto;">
+    <h1 style="margin-top: 0; font-size: 1.4rem;">Acesso ao Sistema AEE</h1>
+
+    {% if form.errors %}
+        <ul class="errorlist" style="margin-bottom: 0.9rem;">
+            <li>Usuário ou senha inválidos.</li>
+        </ul>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="field">
+            <label for="id_username">Usuário</label>
+            {{ form.username }}
+        </div>
+        <div class="field">
+            <label for="id_password">Senha</label>
+            {{ form.password }}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+    </form>
+</div>
+{% endblock %}
