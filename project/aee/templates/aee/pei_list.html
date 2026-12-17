@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}PEIs · AEE{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Planos Educacionais Individualizados (PEIs)</h1>
+    {% if eh_equipe_aee %}
+        <a href="{% url 'aee:pei_create' %}" class="btn btn-primary">+ Novo PEI</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <form method="get" class="filters" style="grid-template-columns: 2fr 1.2fr auto;">
+        <div class="field">
+            <label for="id_q">Buscar por estudante, matrícula ou período</label>
+            <input type="text" id="id_q" name="q" value="{{ q }}" placeholder="Ex: Ana Clara, 20261014... ou 2026.2">
+        </div>
+
+        <div class="field">
+            <label for="id_situacao">Situação</label>
+            <select id="id_situacao" name="situacao">
+                <option value="">Todas</option>
+                {% for valor, rotulo in situacoes %}
+                    <option value="{{ valor }}" {% if situacao == valor %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Limpar</a>
+        </div>
+    </form>
+
+    <p style="margin: 0 0 0.75rem 0; color: var(--muted); font-size: 0.9rem;">
+        {{ total_encontrados }} PEI{{ total_encontrados|pluralize }} encontrado{{ total_encontrados|pluralize }}.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Estudante</th>
+                    <th>Período</th>
+                    <th>Versão</th>
+                    <th>Situação</th>
+                    <th>Autor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pei in peis %}
+                    <tr>
+                        <td>
+                            <strong>{{ pei.estudante.nome }}</strong><br>
+                            <small style="color: var(--muted);">{{ pei.estudante.matricula }}</small>
+                        </td>
+                        <td>{{ pei.periodo }}</td>
+                        <td>v{{ pei.versao }}</td>
+                        <td>
+                            <span class="badge badge-{{ pei.situacao }}">{{ pei.get_situacao_display }}</span>
+                        </td>
+                        <td>{{ pei.autor.username }}</td>
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'aee:pei_detail' pei.pk %}" class="btn btn-primary btn-sm">Detalhes</a>
+                                {% if eh_equipe_aee and pei.pode_editar %}
+                                    <a href="{% url 'aee:pei_update' pei.pk %}" class="btn btn-secondary btn-sm">Editar</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--muted); padding: 1.5rem;">
+                            Nenhum PEI encontrado.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            <div class="actions">
+                {% if page_obj.has_previous %}
+                    <a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
