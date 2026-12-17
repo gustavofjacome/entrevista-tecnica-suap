@@ -1,43 +1,50 @@
 {% extends "base.html" %}
 
-{% block title %}Registrar Acompanhamento · {{ estudante.nome }}{% endblock %}
+{% block title %}Registrar Acompanhamento · {{ estudante.nome }} · SUAP AEE{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 style="margin-bottom: 0.2rem;">Registrar Acompanhamento</h1>
-        <span style="color: var(--muted); font-size: 0.92rem;">
+        <h1>Registrar Acompanhamento</h1>
+        <p class="page-subtitle">
             Estudante: <strong>{{ estudante.nome }}</strong> (<code>{{ estudante.matricula }}</code>)
-        </span>
+        </p>
     </div>
-    <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-secondary">Voltar ao Estudante</a>
+    <ul class="action-bar">
+        <li><a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-secondary">Voltar ao Estudante</a></li>
+    </ul>
 </div>
 
-<div class="card" style="max-width: 760px;">
-    <form method="post" novalidate>
-        {% csrf_token %}
+<div class="box" style="max-width: 780px;">
+    <div class="box-header">
+        <h2>Novo Registro de Acompanhamento</h2>
+    </div>
+    <div class="box-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
 
-        {% if form.non_field_errors %}
-            <div style="margin-bottom: 1rem;">
-                {{ form.non_field_errors }}
+            {% if form.non_field_errors %}
+                <div style="margin-bottom: 1rem;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text }}</span>
+                    {% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <div class="action-bar" style="margin-top: 1.25rem;">
+                <button type="submit" class="btn btn-primary">Salvar acompanhamento</button>
+                <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-secondary">Cancelar</a>
             </div>
-        {% endif %}
-
-        {% for field in form %}
-            <div class="field">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}
-                    <span class="helptext">{{ field.help_text }}</span>
-                {% endif %}
-                {{ field.errors }}
-            </div>
-        {% endfor %}
-
-        <div class="actions" style="margin-top: 1.25rem;">
-            <button type="submit" class="btn btn-primary">Salvar acompanhamento</button>
-            <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
 {% endblock %}

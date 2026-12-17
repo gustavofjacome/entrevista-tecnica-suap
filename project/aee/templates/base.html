@@ -1,357 +1,163 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AEE - SUAP{% endblock %}</title>
-    <style>
-        :root {
-            --primary: #2f7d32;
-            --primary-dark: #1b5e20;
-            --danger: #c62828;
-            --danger-dark: #8e0000;
-            --bg: #f5f7f6;
-            --card: #ffffff;
-            --border: #d7ded9;
-            --text: #1f2933;
-            --muted: #52606d;
-        }
-        * { box-sizing: border-box; }
-        :focus-visible {
-            outline: 3px solid #1565c0;
-            outline-offset: 2px;
-        }
-        .skip-link {
-            position: absolute;
-            left: -9999px;
-            top: 0;
-            background: #1565c0;
-            color: #fff;
-            padding: 0.6rem 1rem;
-            z-index: 1000;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .skip-link:focus {
-            left: 0.5rem;
-            top: 0.5rem;
-            border-radius: 4px;
-        }
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 0.9rem;
-            margin-bottom: 1.25rem;
-        }
-        .kpi-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1rem 1.15rem;
-        }
-        .kpi-label {
-            font-size: 0.85rem;
-            color: var(--muted);
-            font-weight: 600;
-            margin: 0 0 0.35rem 0;
-        }
-        .kpi-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin: 0;
-            color: var(--text);
-        }
-        caption {
-            text-align: left;
-            font-weight: 600;
-            margin-bottom: 0.65rem;
-            color: var(--muted);
-            font-size: 0.92rem;
-        }
-        body {
-            margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-        }
-        header {
-            background: var(--primary);
-            color: #fff;
-            padding: 0.85rem 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-        header a {
-            color: #fff;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .brand { font-size: 1.15rem; }
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            flex-wrap: wrap;
-        }
-        .nav-link {
-            font-size: 0.94rem;
-            opacity: 0.92;
-        }
-        .nav-link:hover { opacity: 1; text-decoration: underline; }
-        .nav-right {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            font-size: 0.92rem;
-        }
-        .container {
-            max-width: 1120px;
-            margin: 1.5rem auto;
-            padding: 0 1rem;
-        }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.25rem;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-        }
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-        .page-header h1 {
-            margin: 0;
-            font-size: 1.5rem;
-        }
-        .btn {
-            display: inline-block;
-            padding: 0.5rem 0.95rem;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            font-size: 0.92rem;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            line-height: 1.2;
-        }
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-        }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-secondary {
-            background: #fff;
-            color: var(--text);
-            border-color: var(--border);
-        }
-        .btn-secondary:hover { background: #edf1ee; }
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-        }
-        .btn-danger:hover { background: var(--danger-dark); }
-        .btn-sm {
-            padding: 0.32rem 0.65rem;
-            font-size: 0.84rem;
-        }
-        .messages {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 1rem 0;
-        }
-        .messages li {
-            padding: 0.75rem 1rem;
-            border-radius: 6px;
-            margin-bottom: 0.5rem;
-            border: 1px solid #b7dfc0;
-            background: #e8f5e9;
-            color: #1b5e20;
-        }
-        .messages li.error {
-            border-color: #f5c2c7;
-            background: #fdecea;
-            color: #842029;
-        }
-        .messages li.info {
-            border-color: #b6d4fe;
-            background: #e7f1ff;
-            color: #084298;
-        }
-        .messages li.warning {
-            border-color: #ffe0b2;
-            background: #fff8e1;
-            color: #8d4e00;
-        }
-        .filters {
-            display: grid;
-            grid-template-columns: 2fr 1.4fr 1fr auto;
-            gap: 0.75rem;
-            align-items: end;
-            margin-bottom: 1rem;
-        }
-        @media (max-width: 780px) {
-            .filters { grid-template-columns: 1fr; }
-        }
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.3rem;
-            margin-bottom: 0.9rem;
-        }
-        .filters .field { margin-bottom: 0; }
-        label {
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        input[type="text"],
-        input[type="password"],
-        input[type="date"],
-        select,
-        textarea {
-            width: 100%;
-            padding: 0.52rem 0.65rem;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 0.95rem;
-            background: #fff;
-        }
-        .helptext {
-            font-size: 0.82rem;
-            color: var(--muted);
-        }
-        .errorlist {
-            list-style: none;
-            padding: 0;
-            margin: 0.25rem 0 0 0;
-            color: var(--danger);
-            font-size: 0.86rem;
-            font-weight: 500;
-        }
-        .table-wrap { overflow-x: auto; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            text-align: left;
-            padding: 0.7rem 0.65rem;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.92rem;
-            vertical-align: middle;
-        }
-        th {
-            background: #f0f4f1;
-            font-weight: 600;
-        }
-        .badge {
-            display: inline-block;
-            padding: 0.18rem 0.55rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-        }
-        .badge-ativo, .badge-aprovado { background: #e8f5e9; color: #1b5e20; }
-        .badge-inativo, .badge-devolvido { background: #fdecea; color: #8e0000; }
-        .badge-rascunho { background: #eceff1; color: #37474f; }
-        .badge-em_analise { background: #fff3e0; color: #b26a00; }
-        .btn-warning {
-            background: #e65100;
-            color: #fff;
-        }
-        .btn-warning:hover { background: #bf360c; }
-        .actions {
-            display: flex;
-            gap: 0.4rem;
-            flex-wrap: wrap;
-        }
-        .pagination {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-top: 1rem;
-            font-size: 0.9rem;
-        }
-        .checkbox-list ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem 1.25rem;
-        }
-        .checkbox-list label {
-            font-weight: 400;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-    </style>
+    <title>{% block title %}SUAP · AEE{% endblock %}</title>
+    <link rel="shortcut icon" href="{% static 'aee/img/favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'aee/css/suap-tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'aee/css/suap-layout.css' %}">
+    <link rel="stylesheet" href="{% static 'aee/css/suap-components.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
-    <header>
-        <nav class="nav-left" aria-label="Navegação principal">
-            <a href="{% url 'aee:home' %}" class="brand">SUAP · AEE</a>
-            {% if user.is_authenticated %}
-                {% if eh_equipe_aee or eh_coordenacao_aee %}
-                    <a href="{% url 'aee:painel' %}" class="nav-link">Painel</a>
+
+    {% block body %}
+    <div class="suap-shell">
+        <div id="suap-backdrop" class="suap-backdrop" aria-hidden="true"></div>
+
+        <aside id="suap-sidebar" class="suap-sidebar">
+            <a href="{% url 'aee:home' %}" class="suap-sidebar-brand">
+                <img src="{% static 'aee/img/logo-suap-white.svg' %}" alt="SUAP">
+                <span class="suap-sidebar-subtitle">AEE</span>
+            </a>
+
+            <nav class="suap-nav" aria-label="Navegação principal">
+                {% if user.is_authenticated %}
+                    {% with url_name=request.resolver_match.url_name %}
+                        {% if eh_equipe_aee or eh_coordenacao_aee %}
+                            <span class="suap-nav-section">Gestão AEE</span>
+                            <a href="{% url 'aee:painel' %}"
+                               class="suap-nav-link {% if url_name == 'painel' %}is-active{% endif %}">
+                                <svg class="suap-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                </svg>
+                                Painel
+                            </a>
+                        {% endif %}
+
+                        {% if eh_equipe_aee %}
+                            <a href="{% url 'aee:estudante_list' %}"
+                               class="suap-nav-link {% if url_name == 'estudante_list' or url_name == 'estudante_create' or url_name == 'estudante_update' or url_name == 'estudante_detail' or url_name == 'estudante_inativar' or url_name == 'acompanhamento_create' %}is-active{% endif %}">
+                                <svg class="suap-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                                Estudantes
+                            </a>
+                        {% endif %}
+
+                        {% if eh_equipe_aee or eh_coordenacao_aee %}
+                            <a href="{% url 'aee:pei_list' %}"
+                               class="suap-nav-link {% if url_name == 'pei_list' or url_name == 'pei_create' or url_name == 'pei_detail' or url_name == 'pei_update' %}is-active{% endif %}">
+                                <svg class="suap-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                PEIs
+                            </a>
+                        {% endif %}
+
+                        {% if eh_docente %}
+                            <span class="suap-nav-section">Área Docente</span>
+                            <a href="{% url 'aee:meus_estudantes' %}"
+                               class="suap-nav-link {% if url_name == 'meus_estudantes' or url_name == 'estudante_detail' %}is-active{% endif %}">
+                                <svg class="suap-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                </svg>
+                                Meus Estudantes
+                            </a>
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="suap-nav-link">Entrar</a>
                 {% endif %}
-                {% if eh_equipe_aee %}
-                    <a href="{% url 'aee:estudante_list' %}" class="nav-link">Estudantes</a>
+            </nav>
+
+            <div class="suap-sidebar-footer">
+                Atendimento Educacional Especializado
+            </div>
+        </aside>
+
+        <div class="suap-main-column">
+            <header class="suap-topbar">
+                <div class="suap-topbar-left">
+                    <button id="suap-menu-toggle"
+                            type="button"
+                            class="suap-menu-toggle"
+                            aria-controls="suap-sidebar"
+                            aria-expanded="false">
+                        ☰ Menu
+                    </button>
+                    <span style="font-weight: 600; font-size: 0.92rem; color: var(--suap-text-muted);">
+                        Sistema Unificado de Administração Pública · Módulo AEE
+                    </span>
+                </div>
+
+                <div class="suap-topbar-right">
+                    <button id="suap-theme-toggle"
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            aria-pressed="false">
+                        Alto Contraste
+                    </button>
+
+                    {% if user.is_authenticated %}
+                        <span class="suap-user-pill">
+                            <span class="suap-user-avatar" aria-hidden="true">
+                                {{ user.username|slice:":1" }}
+                            </span>
+                            <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        </span>
+                        <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary btn-sm">Sair</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Entrar</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main id="conteudo-principal" class="suap-content" tabindex="-1">
+                {% if messages %}
+                    <ul class="messages" role="status" aria-live="polite">
+                        {% for message in messages %}
+                            <li class="msg-alert {{ message.tags }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="msg-close" data-dismiss-alert aria-label="Fechar aviso">&times;</button>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 {% endif %}
-                {% if eh_equipe_aee or eh_coordenacao_aee %}
-                    <a href="{% url 'aee:pei_list' %}" class="nav-link">PEIs</a>
-                {% endif %}
-                {% if eh_docente %}
-                    <a href="{% url 'aee:meus_estudantes' %}" class="nav-link">Meus Estudantes</a>
-                {% endif %}
-            {% endif %}
-        </nav>
-        <div class="nav-right">
-            {% if user.is_authenticated %}
-                <span>Olá, <strong>{{ user.get_full_name|default:user.username }}</strong></span>
-                <form method="post" action="{% url 'logout' %}" style="margin:0;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-secondary btn-sm">Sair</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}">Entrar</a>
-            {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="suap-footer">
+                <span>SUAP · Módulo AEE — Design System IFRN</span>
+                <button id="topodapagina" type="button" class="btn btn-secondary btn-sm">
+                    ↑ Topo da página
+                </button>
+            </footer>
         </div>
-    </header>
+    </div>
+    {% endblock %}
 
-    <main id="conteudo-principal" class="container" tabindex="-1">
-        {% if messages %}
-            <ul class="messages" role="status" aria-live="polite">
-                {% for message in messages %}
-                    <li class="{{ message.tags }}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        {% block content %}{% endblock %}
-    </main>
+    <script src="{% static 'aee/js/suap.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

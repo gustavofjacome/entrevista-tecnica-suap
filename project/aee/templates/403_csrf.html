@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Erro de Verificação CSRF (403){% endblock %}
+{% block title %}Erro de Verificação CSRF (403) · SUAP AEE{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 560px; margin: 2rem auto; text-align: center;">
-    <h1 style="margin-top: 0; color: var(--danger);">403 · Verificação de Segurança (CSRF)</h1>
-    <p>O token de segurança do formulário expirou ou é inválido. Volte, recarregue a página e tente novamente.</p>
-    <div class="actions" style="justify-content: center; margin-top: 1rem;">
-        <a href="javascript:history.back()" class="btn btn-secondary">Voltar</a>
-        <a href="{% url 'aee:home' %}" class="btn btn-primary">Ir para o início</a>
+<div class="box" style="max-width: 580px; margin: 2rem auto;">
+    <div class="box-header">
+        <h1 style="margin: 0; font-size: 1.2rem; color: var(--danger-600);">403 · Verificação de Segurança (CSRF)</h1>
+    </div>
+    <div class="box-body" style="text-align: center;">
+        <p style="margin-top: 0;">O token de segurança do formulário expirou ou é inválido. Volte, recarregue a página e tente novamente.</p>
+        <div class="action-bar" style="justify-content: center; margin-top: 1rem;">
+            <a href="javascript:history.back()" class="btn btn-secondary">Voltar</a>
+            <a href="{% url 'aee:home' %}" class="btn btn-primary">Ir para o início</a>
+        </div>
     </div>
 </div>
 {% endblock %}
