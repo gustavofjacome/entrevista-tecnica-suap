@@ -252,8 +252,15 @@
         <div class="nav-left">
             <a href="{% url 'aee:home' %}" class="brand">SUAP · AEE</a>
             {% if user.is_authenticated %}
-                <a href="{% url 'aee:estudante_list' %}" class="nav-link">Estudantes</a>
-                <a href="{% url 'aee:pei_list' %}" class="nav-link">PEIs</a>
+                {% if eh_equipe_aee %}
+                    <a href="{% url 'aee:estudante_list' %}" class="nav-link">Estudantes</a>
+                {% endif %}
+                {% if eh_equipe_aee or eh_coordenacao_aee %}
+                    <a href="{% url 'aee:pei_list' %}" class="nav-link">PEIs</a>
+                {% endif %}
+                {% if eh_docente %}
+                    <a href="{% url 'aee:meus_estudantes' %}" class="nav-link">Meus Estudantes</a>
+                {% endif %}
             {% endif %}
         </div>
         <div class="nav-right">

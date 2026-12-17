@@ -28,3 +28,26 @@ class CoordenacaoAEERequiredMixin(GrupoRequeridoMixin):
 
 class EquipeOuCoordenacaoAEERequiredMixin(GrupoRequeridoMixin):
     grupos_permitidos = ("equipe_aee", "coordenacao_aee")
+
+
+class DocenteRequiredMixin(GrupoRequeridoMixin):
+    grupos_permitidos = ("docente",)
+
+
+class EstudanteAcessoMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        user = self.request.user
+        grupos = set(user.groups.values_list("name", flat=True))
+        if "equipe_aee" in grupos or "coordenacao_aee" in grupos:
+            return True
+        if "docente" in grupos:
+            estudante = self.get_object()
+            return estudante.docentes.filter(pk=user.pk).exists()
+        return False
+
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
+            raise PermissionDenied(
+                "Você não tem permissão para acessar os dados deste estudante."
+            )
+        return super().handle_no_permission()

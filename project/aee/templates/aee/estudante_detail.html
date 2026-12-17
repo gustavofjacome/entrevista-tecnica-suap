@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ estudante.nome }} · AEE{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 style="margin-bottom: 0.2rem;">{{ estudante.nome }}</h1>
+        <span style="color: var(--muted); font-size: 0.92rem;">
+            Matrícula: <code>{{ estudante.matricula }}</code> · Curso: {{ estudante.curso }} · Necessidade: {{ estudante.get_necessidade_display }}
+        </span>
+    </div>
+    <div class="actions">
+        {% if eh_equipe_aee %}
+            <a href="{% url 'aee:acompanhamento_create' estudante.pk %}" class="btn btn-primary">+ Registrar Acompanhamento</a>
+            <a href="{% url 'aee:estudante_update' estudante.pk %}" class="btn btn-secondary">Editar</a>
+            <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Voltar</a>
+        {% elif eh_docente %}
+            <a href="{% url 'aee:meus_estudantes' %}" class="btn btn-secondary">Voltar aos Meus Estudantes</a>
+        {% else %}
+            <a href="{% url 'aee:pei_list' %}" class="btn btn-secondary">Voltar</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 1rem;">
+    <h2 style="margin-top: 0; font-size: 1.1rem;">Dados do Estudante</h2>
+    <p style="margin: 0.25rem 0;"><strong>Data de nascimento:</strong> {{ estudante.data_nascimento|date:"d/m/Y" }}</p>
+    <p style="margin: 0.25rem 0;">
+        <strong>Status:</strong>
+        {% if estudante.ativo %}
+            <span class="badge badge-ativo">Ativo</span>
+        {% else %}
+            <span class="badge badge-inativo">Inativo</span>
+        {% endif %}
+    </p>
+    <p style="margin: 0.25rem 0 0 0;">
+        <strong>Docentes vinculados:</strong>
+        {% for docente in estudante.docentes.all %}
+            {{ docente.get_full_name|default:docente.username }} ({{ docente.username }}){% if not forloop.last %}, {% endif %}
+        {% empty %}
+            <span style="color: var(--muted);">Nenhum docente vinculado</span>
+        {% endfor %}
+    </p>
+</div>
+
+<div class="card" style="margin-bottom: 1rem;">
+    <h2 style="margin-top: 0; font-size: 1.15rem;">Acompanhamentos e Orientações Pedagógicas</h2>
+
+    {% for acomp in acompanhamentos %}
+        <div style="border: 1px solid var(--border); border-radius: 6px; padding: 0.9rem 1rem; margin-bottom: 0.75rem; background: #fafcfb;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.88rem; color: var(--muted);">
+                <strong>Data: {{ acomp.data|date:"d/m/Y" }}</strong>
+                <span>Registrado por: {{ acomp.autor.get_full_name|default:acomp.autor.username }} ({{ acomp.autor.username }})</span>
+            </div>
+
+            <div style="margin-bottom: {% if pode_ver_sigilo and acomp.observacao_sigilosa %}0.75rem{% else %}0{% endif %};">
+                <strong style="font-size: 0.9rem;">Orientação pedagógica:</strong>
+                <p style="margin: 0.25rem 0 0 0; white-space: pre-line;">{{ acomp.orientacao_pedagogica }}</p>
+            </div>
+
+            {% if pode_ver_sigilo and acomp.observacao_sigilosa %}
+                <div style="padding: 0.65rem 0.8rem; border-radius: 6px; background: #fff8e1; border: 1px solid #ffe0b2;">
+                    <strong style="font-size: 0.88rem; color: #8d4e00;">Observação sigilosa (restrita ao AEE):</strong>
+                    <p style="margin: 0.25rem 0 0 0; white-space: pre-line;">{{ acomp.observacao_sigilosa }}</p>
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p style="color: var(--muted); margin-bottom: 0;">Nenhum acompanhamento registrado para este estudante.</p>
+    {% endfor %}
+</div>
+
+{% if pode_ver_sigilo %}
+    <div class="card">
+        <div class="page-header" style="margin-bottom: 0.75rem;">
+            <h2 style="margin: 0; font-size: 1.15rem;">PEIs do Estudante</h2>
+            {% if eh_equipe_aee %}
+                <a href="{% url 'aee:pei_create' %}" class="btn btn-secondary btn-sm">+ Novo PEI</a>
+            {% endif %}
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Período</th>
+                        <th>Versão</th>
+                        <th>Situação</th>
+                        <th>Autor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pei in peis %}
+                        <tr>
+                            <td>{{ pei.periodo }}</td>
+                            <td>v{{ pei.versao }}</td>
+                            <td><span class="badge badge-{{ pei.situacao }}">{{ pei.get_situacao_display }}</span></td>
+                            <td>{{ pei.autor.username }}</td>
+                            <td>
+                                <a href="{% url 'aee:pei_detail' pei.pk %}" class="btn btn-primary btn-sm">Ver PEI</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--muted);">Nenhum PEI cadastrado.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

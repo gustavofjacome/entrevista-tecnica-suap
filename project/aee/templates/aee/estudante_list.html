@@ -61,7 +61,11 @@
                 {% for estudante in estudantes %}
                     <tr>
                         <td><code>{{ estudante.matricula }}</code></td>
-                        <td>{{ estudante.nome }}</td>
+                        <td>
+                            <a href="{% url 'aee:estudante_detail' estudante.pk %}" style="color: var(--primary-dark); font-weight: 600; text-decoration: none;">
+                                {{ estudante.nome }}
+                            </a>
+                        </td>
                         <td>{{ estudante.curso }}</td>
                         <td>{{ estudante.get_necessidade_display }}</td>
                         <td>
@@ -80,6 +84,7 @@
                         </td>
                         <td>
                             <div class="actions">
+                                <a href="{% url 'aee:estudante_detail' estudante.pk %}" class="btn btn-primary btn-sm">Detalhes</a>
                                 <a href="{% url 'aee:estudante_update' estudante.pk %}" class="btn btn-secondary btn-sm">Editar</a>
                                 {% if estudante.ativo %}
                                     <a href="{% url 'aee:estudante_inativar' estudante.pk %}" class="btn btn-danger btn-sm">Inativar</a>
