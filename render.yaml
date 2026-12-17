@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: suap-aee
+    runtime: python
+    plan: free
+    rootDir: project
+    buildCommand: "./build.sh"
+    startCommand: "python manage.py migrate --noinput && python manage.py popular_dados && gunicorn project.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true

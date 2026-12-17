@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import importlib.util
 import os
 from pathlib import Path
 
@@ -21,10 +22,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-@s7jxp(2mo1fe#su^h#9&h7mp!htz4iz9wqrg7@pm_%@n=skq("
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-@s7jxp(2mo1fe#su^h#9&h7mp!htz4iz9wqrg7@pm_%@n=skq(",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True").lower() in ("1", "true", "yes", "on")
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -32,6 +36,7 @@ ALLOWED_HOSTS = [
     ".app.github.dev",
     ".preview.app.github.dev",
     ".githubpreview.dev",
+    ".onrender.com",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
@@ -46,6 +51,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.app.github.dev",
     "https://*.preview.app.github.dev",
     "https://*.githubpreview.dev",
+    "https://*.onrender.com",
 ]
 
 CODESPACES_DOMAIN = os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
@@ -56,11 +62,28 @@ if CODESPACES_DOMAIN:
     if codespaces_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(codespaces_origin)
 
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+EXTRA_ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "")
+for host in (h.strip() for h in EXTRA_ALLOWED_HOSTS.split(",") if h.strip()):
+    if host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(host)
+
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_COOKIE_NAME = "aee_csrftoken"
 SESSION_COOKIE_NAME = "aee_sessionid"
 CSRF_FAILURE_VIEW = "aee.views.csrf_failure"
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -84,6 +107,9 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+if importlib.util.find_spec("whitenoise") is not None:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "project.urls"
 
@@ -112,7 +138,10 @@ WSGI_APPLICATION = "project.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": Path(os.environ.get("SQLITE_PATH", BASE_DIR / "db.sqlite3")),
+        "OPTIONS": {
+            "timeout": 20,
+        },
     }
 }
 
@@ -158,7 +187,18 @@ LOGOUT_REDIRECT_URL = "login"
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if importlib.util.find_spec("whitenoise") is not None:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
 
 
 # Email
