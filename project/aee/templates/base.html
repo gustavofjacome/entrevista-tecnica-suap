@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AEE - SUAP{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #2f7d32;
+            --primary-dark: #1b5e20;
+            --danger: #c62828;
+            --danger-dark: #8e0000;
+            --bg: #f5f7f6;
+            --card: #ffffff;
+            --border: #d7ded9;
+            --text: #1f2933;
+            --muted: #52606d;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            background: var(--primary);
+            color: #fff;
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        header a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .brand { font-size: 1.15rem; }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.92rem;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .page-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 0.95rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary {
+            background: #fff;
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn-secondary:hover { background: #edf1ee; }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover { background: var(--danger-dark); }
+        .btn-sm {
+            padding: 0.32rem 0.65rem;
+            font-size: 0.84rem;
+        }
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1rem 0;
+        }
+        .messages li {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            border: 1px solid #b7dfc0;
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+        .messages li.error {
+            border-color: #f5c2c7;
+            background: #fdecea;
+            color: #842029;
+        }
+        .messages li.info {
+            border-color: #b6d4fe;
+            background: #e7f1ff;
+            color: #084298;
+        }
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1fr auto;
+            gap: 0.75rem;
+            align-items: end;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 780px) {
+            .filters { grid-template-columns: 1fr; }
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 0.9rem;
+        }
+        .filters .field { margin-bottom: 0; }
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.52rem 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+        .helptext {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0.25rem 0 0 0;
+            color: var(--danger);
+            font-size: 0.86rem;
+            font-weight: 500;
+        }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.7rem 0.65rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.92rem;
+            vertical-align: middle;
+        }
+        th {
+            background: #f0f4f1;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-ativo { background: #e8f5e9; color: #1b5e20; }
+        .badge-inativo { background: #fdecea; color: #8e0000; }
+        .actions {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .checkbox-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem 1.25rem;
+        }
+        .checkbox-list label {
+            font-weight: 400;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{% url 'aee:estudante_list' %}" class="brand">SUAP · AEE</a>
+        <div class="nav-right">
+            {% if user.is_authenticated %}
+                <span>Olá, <strong>{{ user.get_full_name|default:user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">Sair</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Entrar</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

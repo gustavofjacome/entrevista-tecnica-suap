@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Inativar Estudante · AEE{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px; margin: 1.5rem auto;">
+    <h1 style="margin-top: 0; font-size: 1.35rem;">Confirmar inativação</h1>
+    <p>
+        Deseja inativar o estudante <strong>{{ estudante.nome }}</strong>
+        (matrícula <code>{{ estudante.matricula }}</code>)?
+    </p>
+    <p style="color: var(--muted); font-size: 0.9rem;">
+        O registro será mantido no banco de dados com todo o histórico preservado, mas deixará de aparecer na listagem padrão de estudantes ativos.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="actions" style="margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-danger">Confirmar inativação</button>
+            <a href="{% url 'aee:estudante_list' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
