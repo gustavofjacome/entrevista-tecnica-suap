@@ -111,13 +111,3 @@ cd project
 python manage.py test aee -v 2
 ```
 
-## Deploy no Render (Blueprint `render.yaml`)
-
-O repositório já inclui o arquivo `render.yaml` na raiz e o script `project/build.sh` configurados para deploy gratuito no [Render](https://render.com/) com **SQLite3**, Gunicorn e WhiteNoise:
-
-1. Faça push da branch desejada (ou faça merge na `main`) no GitHub.
-2. No painel do Render, clique em **New +** → **Blueprint**.
-3. Conecte o repositório `entrevista-tecnica-suap` e confirme a criação do serviço definido em `render.yaml`:
-   - Web Service Python (`suap-aee`, plano `free`, `rootDir: project`, banco SQLite3)
-4. O Render executa `./build.sh` (`pip install`, `collectstatic`, `migrate` e `popular_dados`) e, a cada inicialização do serviço, o `startCommand` garante novamente `migrate --noinput` e `popular_dados` (idempotente) antes de iniciar o `gunicorn` — assim o banco SQLite3 sempre sobe migrado e populado com os usuários, grupos e estudantes iniciais.
-5. Ao concluir o deploy, acesse `https://<seu-servico>.onrender.com/login/` com qualquer um dos usuários da tabela acima.
