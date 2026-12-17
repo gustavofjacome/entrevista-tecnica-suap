@@ -1,7 +1,7 @@
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -106,9 +106,129 @@ class PEI(models.Model):
         verbose_name = "PEI"
         verbose_name_plural = "PEIs"
         ordering = ["-periodo", "-versao"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["estudante", "periodo", "versao"],
+                name="unique_pei_estudante_periodo_versao",
+            )
+        ]
 
     def __str__(self):
         return f"PEI {self.estudante.nome} - {self.periodo} (v{self.versao})"
+
+    @staticmethod
+    def _usuario_no_grupo(usuario, nome_grupo):
+        return (
+            usuario is not None
+            and usuario.is_authenticated
+            and usuario.groups.filter(name=nome_grupo).exists()
+        )
+
+    @property
+    def pode_editar(self):
+        return self.situacao in (SituacaoPEI.RASCUNHO, SituacaoPEI.DEVOLVIDO)
+
+    @property
+    def pode_enviar_para_analise(self):
+        return self.situacao in (SituacaoPEI.RASCUNHO, SituacaoPEI.DEVOLVIDO)
+
+    @property
+    def pode_analisar(self):
+        return self.situacao == SituacaoPEI.EM_ANALISE
+
+    @property
+    def pode_criar_nova_versao(self):
+        return (
+            self.situacao == SituacaoPEI.APROVADO
+            and not PEI.objects.filter(
+                estudante=self.estudante,
+                periodo=self.periodo,
+                versao__gt=self.versao,
+            ).exists()
+        )
+
+    @transaction.atomic
+    def _transicionar(self, situacao_nova, usuario, justificativa=""):
+        situacao_anterior = self.situacao
+        self.situacao = situacao_nova
+        self.save(update_fields=["situacao"])
+        return HistoricoPEI.objects.create(
+            pei=self,
+            situacao_anterior=situacao_anterior,
+            situacao_nova=situacao_nova,
+            usuario=usuario,
+            justificativa=justificativa,
+        )
+
+    def enviar_para_analise(self, usuario):
+        if not self._usuario_no_grupo(usuario, "equipe_aee"):
+            raise PermissionDenied(
+                "Apenas integrantes da equipe AEE podem enviar o PEI para análise."
+            )
+        if not self.pode_enviar_para_analise:
+            raise ValidationError(
+                "Apenas PEIs em rascunho ou devolvidos podem ser enviados para análise."
+            )
+        return self._transicionar(SituacaoPEI.EM_ANALISE, usuario)
+
+    def aprovar(self, usuario, justificativa=""):
+        if not self._usuario_no_grupo(usuario, "coordenacao_aee"):
+            raise PermissionDenied(
+                "Apenas a coordenação AEE pode aprovar um PEI."
+            )
+        if not self.pode_analisar:
+            raise ValidationError(
+                "Apenas PEIs em análise podem ser aprovados."
+            )
+        return self._transicionar(
+            SituacaoPEI.APROVADO, usuario, justificativa=justificativa.strip()
+        )
+
+    def devolver(self, usuario, justificativa=""):
+        if not self._usuario_no_grupo(usuario, "coordenacao_aee"):
+            raise PermissionDenied(
+                "Apenas a coordenação AEE pode devolver um PEI."
+            )
+        if not self.pode_analisar:
+            raise ValidationError(
+                "Apenas PEIs em análise podem ser devolvidos."
+            )
+        justificativa_limpa = (justificativa or "").strip()
+        if not justificativa_limpa:
+            raise ValidationError(
+                "A justificativa é obrigatória para devolver o PEI."
+            )
+        return self._transicionar(
+            SituacaoPEI.DEVOLVIDO, usuario, justificativa=justificativa_limpa
+        )
+
+    @transaction.atomic
+    def criar_nova_versao(self, usuario):
+        if not self._usuario_no_grupo(usuario, "equipe_aee"):
+            raise PermissionDenied(
+                "Apenas integrantes da equipe AEE podem criar uma nova versão do PEI."
+            )
+        if self.situacao != SituacaoPEI.APROVADO:
+            raise ValidationError(
+                "Somente PEIs aprovados podem gerar uma nova versão."
+            )
+        if PEI.objects.filter(
+            estudante=self.estudante,
+            periodo=self.periodo,
+            versao__gt=self.versao,
+        ).exists():
+            raise ValidationError(
+                "Já existe uma versão mais recente para este estudante e período."
+            )
+        return PEI.objects.create(
+            estudante=self.estudante,
+            periodo=self.periodo,
+            objetivos=self.objetivos,
+            adaptacoes=self.adaptacoes,
+            situacao=SituacaoPEI.RASCUNHO,
+            versao=self.versao + 1,
+            autor=usuario,
+        )
 
 
 class HistoricoPEI(models.Model):
