@@ -20,3 +20,11 @@ class GrupoRequeridoMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 class EquipeAEERequiredMixin(GrupoRequeridoMixin):
     grupos_permitidos = ("equipe_aee",)
+
+
+class CoordenacaoAEERequiredMixin(GrupoRequeridoMixin):
+    grupos_permitidos = ("coordenacao_aee",)
+
+
+class EquipeOuCoordenacaoAEERequiredMixin(GrupoRequeridoMixin):
+    grupos_permitidos = ("equipe_aee", "coordenacao_aee")

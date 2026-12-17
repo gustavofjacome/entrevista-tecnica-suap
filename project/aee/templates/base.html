@@ -40,6 +40,17 @@
             font-weight: 600;
         }
         .brand { font-size: 1.15rem; }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            font-size: 0.94rem;
+            opacity: 0.92;
+        }
+        .nav-link:hover { opacity: 1; text-decoration: underline; }
         .nav-right {
             display: flex;
             align-items: center;
@@ -124,6 +135,11 @@
             background: #e7f1ff;
             color: #084298;
         }
+        .messages li.warning {
+            border-color: #ffe0b2;
+            background: #fff8e1;
+            color: #8d4e00;
+        }
         .filters {
             display: grid;
             grid-template-columns: 2fr 1.4fr 1fr auto;
@@ -192,8 +208,15 @@
             font-size: 0.78rem;
             font-weight: 600;
         }
-        .badge-ativo { background: #e8f5e9; color: #1b5e20; }
-        .badge-inativo { background: #fdecea; color: #8e0000; }
+        .badge-ativo, .badge-aprovado { background: #e8f5e9; color: #1b5e20; }
+        .badge-inativo, .badge-devolvido { background: #fdecea; color: #8e0000; }
+        .badge-rascunho { background: #eceff1; color: #37474f; }
+        .badge-em_analise { background: #fff3e0; color: #b26a00; }
+        .btn-warning {
+            background: #e65100;
+            color: #fff;
+        }
+        .btn-warning:hover { background: #bf360c; }
         .actions {
             display: flex;
             gap: 0.4rem;
@@ -226,7 +249,13 @@
 </head>
 <body>
     <header>
-        <a href="{% url 'aee:estudante_list' %}" class="brand">SUAP · AEE</a>
+        <div class="nav-left">
+            <a href="{% url 'aee:home' %}" class="brand">SUAP · AEE</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'aee:estudante_list' %}" class="nav-link">Estudantes</a>
+                <a href="{% url 'aee:pei_list' %}" class="nav-link">PEIs</a>
+            {% endif %}
+        </div>
         <div class="nav-right">
             {% if user.is_authenticated %}
                 <span>Olá, <strong>{{ user.get_full_name|default:user.username }}</strong></span>

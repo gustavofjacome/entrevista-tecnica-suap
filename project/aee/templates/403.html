@@ -5,6 +5,7 @@
 {% block content %}
 <div class="card" style="max-width: 560px; margin: 2rem auto; text-align: center;">
     <h1 style="margin-top: 0; color: var(--danger);">403 · Acesso Negado</h1>
-    <p>Você não possui permissão para acessar este recurso. Apenas integrantes da equipe AEE podem gerenciar o cadastro de estudantes.</p>
+    <p>{{ exception|default:"Você não possui permissão para acessar este recurso." }}</p>
+    <a href="{% url 'aee:home' %}" class="btn btn-secondary">Voltar ao início</a>
 </div>
 {% endblock %}

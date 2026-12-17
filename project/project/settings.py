@@ -58,6 +58,9 @@ if CODESPACES_DOMAIN:
 
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_COOKIE_NAME = "aee_csrftoken"
+SESSION_COOKIE_NAME = "aee_sessionid"
+CSRF_FAILURE_VIEW = "aee.views.csrf_failure"
 
 
 # Application definition
@@ -147,7 +150,7 @@ USE_TZ = True
 # Authentication
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "aee:estudante_list"
+LOGIN_REDIRECT_URL = "aee:home"
 LOGOUT_REDIRECT_URL = "login"
 
 
